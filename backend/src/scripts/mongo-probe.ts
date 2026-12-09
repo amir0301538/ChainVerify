@@ -39,15 +39,18 @@ function loadEnvFile(filePath: string) {
     ) {
       value = value.slice(1, -1);
     }
-    if (!process.env[key]) process.env[key] = value;
+    // Later files overwrite earlier ones (atlas-credentials should win over stale .env).
+    process.env[key] = value;
   }
 }
 
 async function main() {
   const root = path.resolve(__dirname, '..', '..', '..');
   loadEnvFile(path.join(root, '.env'));
-  loadEnvFile(path.join(root, 'atlas-credentials.env'));
   loadEnvFile(path.join(root, 'backend', '.env'));
+  // Prefer dedicated Atlas credential file when present
+  loadEnvFile(path.join(root, 'atlas-credentials.env'));
+
 
   const uri = process.env.MONGODB_URI?.trim();
   const dbName = process.env.MONGODB_DATABASE?.trim() || 'chainverify';

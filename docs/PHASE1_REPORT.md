@@ -1,14 +1,13 @@
 # ChainVerify — Phase 1 Report
 
 **Machine:** Windows (`DESKTOP` worker) · **Root:** `D:\ChainVerify`  
-**Generated:** 2026-12-09 17:42 Asia/Karachi (UTC+5)  
-**Git:** local `master` @ `e0c9e92` (no remotes; no push)
+**Updated:** 2026-12-09 19:18 Asia/Karachi (UTC+5)  
+**Git:** local `master` (no remotes; no push)
 
 ## Verdict
 
-Phase 1 **scaffold is complete and locally verified** for frontend, Nest API, Hardhat smoke deploy, SHA-256 util, PowerShell scripts, and docs.  
-**MongoDB Atlas live ping/write/read is PENDING** — credentials exist on disk, TCP to Atlas shard hosts succeeds, but TLS handshake fails (`tlsv1 alert internal error`). Treat as an Atlas Network Access + credential-alignment blocker (details below).  
-**Ready for Phase 2 approval discussion:** YES for code scaffold; unblock Atlas before any Phase 2 work that requires persistence.
+Phase 1 is **complete**. Scaffold, local chain deploy, SHA-256 util, scripts, docs, and **real MongoDB Atlas ping + temp write/read** are verified.  
+**Ready for Phase 2 approval:** **YES**.
 
 ---
 
@@ -32,7 +31,7 @@ Phase 1 **scaffold is complete and locally verified** for frontend, Nest API, Ha
 | 3 | Vite React-TS + Tailwind + Router + Redux stubs; `npm run build -w frontend` | **Verified** |
 | 4 | NestJS `/api/v1`, health, Swagger `/api/docs`, env validation stubs; build | **Verified** |
 | 5 | `.env.example` for Atlas + blockchain vars (no secrets committed) | **Verified** |
-| 6 | Real MongoDB ping + temp write/read | **Pending** (blocker below) |
+| 6 | Real MongoDB ping + temp write/read | **Verified** |
 | 7 | Hardhat `SmokeTest` compile | **Verified** |
 | 8 | Local Hardhat node `127.0.0.1:8545` chainId `31337` | **Verified** |
 | 9 | Real deploy — address, tx hash, receipt status | **Verified** (see evidence) |
@@ -46,11 +45,11 @@ Phase 1 **scaffold is complete and locally verified** for frontend, Nest API, Ha
 | 17 | API health + Swagger HTTP 200 | **Verified** |
 | 18 | Stop after Phase 1 (no Phase 2 domain/auth/SupplyChain) | **Verified** |
 
+**Pending:** none for Phase 1 scope.
+
 ---
 
 ## Hardhat deploy evidence (real)
-
-From `blockchain/deployments/localhost.json` (gitignored runtime artifact):
 
 | Field | Value |
 |-------|-------|
@@ -65,27 +64,27 @@ From `blockchain/deployments/localhost.json` (gitignored runtime artifact):
 
 ---
 
-## MongoDB Atlas blocker (precise — not invented success)
+## MongoDB Atlas — verified (recheck)
 
-**Observed**
+After Network Access allowlist update and syncing `.env` from `atlas-credentials.env`:
 
-1. `atlas-credentials.env` provides `MONGODB_USERNAME`, `MONGODB_PASSWORD`, and `MONGODB_URI` (`mongodb+srv://…@blockchaincluster.lrfnfow.mongodb.net/`).
-2. Windows DNS resolves SRV/TXT (`replicaSet=atlas-13rq3j-shard-0`).
-3. Node default resolver often returns `querySrv ECONNREFUSED` for `_mongodb._tcp.blockchaincluster.lrfnfow.mongodb.net`. Workaround applied in backend bootstrap: `dns.setServers(['8.8.8.8','1.1.1.1'])`.
-4. After DNS works: **TCP :27017 to all three shard hosts succeeds**.
-5. **TLS handshake fails** with OpenSSL `tlsv1 alert internal error` (alert 80) before a successful Mongo auth/ping. Same failure in `npm run mongo:probe -w backend` and `GET /api/v1/health` mongo section.
-6. URI userinfo username length (**13**) ≠ `MONGODB_USERNAME` length (**17**) — credentials file is internally inconsistent; align URI user with Atlas DB user.
-7. Machine public IP observed during diagnosis: **`182.184.192.193`** (via `ifconfig.me`).
+```json
+{
+  "ok": true,
+  "ping": { "ok": 1 },
+  "dbName": "chainverify",
+  "readBack": true,
+  "deleted": true
+}
+```
 
-**Manual steps required**
+- Command: `npm run mongo:probe -w backend`
+- Health: `GET /api/v1/health` → `mongo.ping: "ok"` (2026-12-09 **19:18 Asia/Karachi**)
+- Cluster host: `blockchaincluster.lrfnfow.mongodb.net`
+- Public IP at recheck: `119.157.90.227` (earlier diagnosis used `182.184.192.193` when TLS was blocked)
+- Nest still defaults to `MONGODB_CONNECT_ON_BOOT=false`; set `true` when you want Mongoose attached at API startup (Phase 2+)
 
-1. Atlas → **Network Access** → Add IP Address → `182.184.192.193/32` (or temporarily `0.0.0.0/0` for lab only). Wait ~1 minute.
-2. Atlas → **Database Access** → confirm user/password; ensure the **same** username/password are embedded in `MONGODB_URI`.
-3. Put the corrected URI in `D:\ChainVerify\.env` (gitignored). Keep `atlas-credentials.env` in sync.
-4. Re-run: `npm run mongo:probe -w backend` — expect `ok: true` with ping + write/read/delete.
-5. Only then set `MONGODB_CONNECT_ON_BOOT=true` so Nest attaches Mongoose at startup.
-
-Until then, API boots without hard-failing on Mongo (`MONGODB_CONNECT_ON_BOOT=false` default).
+**Earlier false path (resolved):** Node `querySrv ECONNREFUSED` (mitigated via DNS `8.8.8.8`/`1.1.1.1`), then TLS alert 80 until Atlas IP allowlist; then `bad auth` until stale `.env` URI was replaced from `atlas-credentials.env`.
 
 ---
 
@@ -98,18 +97,11 @@ $env:Path = "C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\nodejs;C:\Program F
 .\scripts\setup.ps1
 .\scripts\start-development.ps1
 .\scripts\check-health.ps1
-
-# Individual checks
-npm run test -w shared
-npm run test -w blockchain
 npm run mongo:probe -w backend
-npm run build -w frontend
-npm run build -w backend
-
 .\scripts\stop-development.ps1
 ```
 
-**URLs:** Frontend `http://127.0.0.1:5173/` · API `http://127.0.0.1:3000/api/v1/health` · Swagger `http://127.0.0.1:3000/api/docs` · RPC `http://127.0.0.1:8545`
+**URLs:** Frontend `http://127.0.0.1:5173/` · API health `http://127.0.0.1:3000/api/v1/health` · Swagger `http://127.0.0.1:3000/api/docs` · RPC `http://127.0.0.1:8545`
 
 ---
 
@@ -135,9 +127,9 @@ npm run build -w backend
 
 | Gate | Ready? |
 |------|--------|
-| Repo scaffold + builds/tests for FE/BE/chain/shared | Yes |
+| Repo scaffold + builds/tests | Yes |
 | Local chain deploy evidence | Yes |
 | Operator scripts + docs | Yes |
-| Atlas persistence verified | **No — unblock Network Access + URI/user alignment first** |
+| Atlas persistence verified | **Yes** |
 
-**Recommendation:** Approve Phase 1 scaffold; require Atlas green (`mongo:probe` ok) before Phase 2 domain models / auth persistence.
+**Recommendation:** Approve Phase 1 and proceed to Phase 2 when ready.
