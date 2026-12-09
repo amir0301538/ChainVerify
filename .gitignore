@@ -68,3 +68,7 @@ htmlcov/
 .coverage
 
 blockchain/deployments/supplychain-localhost.json
+
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

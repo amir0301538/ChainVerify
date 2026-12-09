@@ -1,19 +1,16 @@
-import { configureStore, createSlice } from '@reduxjs/toolkit';
-
-const appSlice = createSlice({
-  name: 'app',
-  initialState: {
-    phase: 1 as const,
-    title: 'ChainVerify',
-  },
-  reducers: {},
-});
+import { configureStore } from '@reduxjs/toolkit';
+import { useDispatch, useSelector } from 'react-redux';
+import authReducer from './authSlice';
+import walletReducer from './walletSlice';
 
 export const store = configureStore({
   reducer: {
-    app: appSlice.reducer,
+    auth: authReducer,
+    wallet: walletReducer,
   },
 });
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector = useSelector.withTypes<RootState>();
