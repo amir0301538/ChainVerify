@@ -1,44 +1,22 @@
 import { plainToInstance } from 'class-transformer';
-import {
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  validateSync,
-} from 'class-validator';
+import { IsOptional, IsString, validateSync } from 'class-validator';
 
 export class EnvironmentVariables {
-  @IsOptional()
-  @IsString()
-  NODE_ENV?: string;
-
-  @IsOptional()
-  @IsString()
-  PORT?: string;
-
-  /** Required for live MongoDB; optional during Phase 1 scaffold without Atlas. */
-  @IsOptional()
-  @IsString()
-  MONGODB_URI?: string;
-
-  @IsOptional()
-  @IsString()
-  MONGODB_DATABASE?: string;
-
-  @IsOptional()
-  @IsString()
-  JWT_SECRET?: string;
-
-  @IsOptional()
-  @IsString()
-  BLOCKCHAIN_RPC_URL?: string;
-
-  @IsOptional()
-  @IsString()
-  BLOCKCHAIN_CHAIN_ID?: string;
-
-  @IsOptional()
-  @IsString()
-  CORS_ORIGINS?: string;
+  @IsOptional() @IsString() NODE_ENV?: string;
+  @IsOptional() @IsString() PORT?: string;
+  @IsOptional() @IsString() MONGODB_URI?: string;
+  @IsOptional() @IsString() MONGODB_DATABASE?: string;
+  @IsOptional() @IsString() MONGODB_CONNECT_ON_BOOT?: string;
+  @IsOptional() @IsString() JWT_SECRET?: string;
+  @IsOptional() @IsString() JWT_EXPIRES_IN?: string;
+  @IsOptional() @IsString() BLOCKCHAIN_RPC_URL?: string;
+  @IsOptional() @IsString() BLOCKCHAIN_CHAIN_ID?: string;
+  @IsOptional() @IsString() BLOCKCHAIN_CONTRACT_ADDRESS?: string;
+  @IsOptional() @IsString() BLOCKCHAIN_DEPLOYMENT_BLOCK?: string;
+  @IsOptional() @IsString() BLOCKCHAIN_ADMIN_ADDRESS?: string;
+  @IsOptional() @IsString() CORS_ORIGINS?: string;
+  @IsOptional() @IsString() FRONTEND_URL?: string;
+  @IsOptional() @IsString() WALLET_CHALLENGE_TTL_SECONDS?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
@@ -52,7 +30,6 @@ export function validateEnv(config: Record<string, unknown>) {
   return validated;
 }
 
-/** Soft check used by health — does not fail boot if Atlas is missing. */
 export function assertPhase1EnvHints(): string[] {
   const missing: string[] = [];
   const keys = [
@@ -61,6 +38,7 @@ export function assertPhase1EnvHints(): string[] {
     'JWT_SECRET',
     'BLOCKCHAIN_RPC_URL',
     'BLOCKCHAIN_CHAIN_ID',
+    'BLOCKCHAIN_CONTRACT_ADDRESS',
     'CORS_ORIGINS',
   ] as const;
   for (const key of keys) {
@@ -70,13 +48,3 @@ export function assertPhase1EnvHints(): string[] {
   }
   return missing;
 }
-
-export function requireNonEmpty(name: string, value: string | undefined): string {
-  if (!value || !value.trim()) {
-    throw new Error(`${name} is required`);
-  }
-  return value;
-}
-
-// Keep IsNotEmpty imported for future strict mode (Phase 2+)
-void IsNotEmpty;

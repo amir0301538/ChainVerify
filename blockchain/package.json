@@ -7,7 +7,9 @@
     "test": "hardhat test",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
-    "deploy:smoke": "hardhat run scripts/deploy.ts --network hardhat"
+    "deploy:smoke": "hardhat run scripts/deploy.ts --network hardhat",
+    "deploy:supplychain": "hardhat run scripts/deploy-supply-chain.ts --network localhost",
+    "deploy:supplychain:hh": "hardhat run scripts/deploy-supply-chain.ts --network hardhat"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.2.0"

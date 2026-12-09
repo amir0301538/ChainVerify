@@ -7,7 +7,11 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const corsOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
+  const corsOrigins = (
+    process.env.CORS_ORIGINS ??
+    process.env.FRONTEND_URL ??
+    'http://localhost:5173'
+  )
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -24,8 +28,10 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ChainVerify API')
-    .setDescription('Phase 1 scaffold — health and environment only')
-    .setVersion('0.1.0')
+    .setDescription(
+      'Phase 2 — auth, wallets, participants, products, transfers, verification',
+    )
+    .setVersion('0.2.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
