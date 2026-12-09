@@ -4,8 +4,10 @@
   Install ChainVerify workspace dependencies (Phase 1).
 #>
 $ErrorActionPreference = "Stop"
+$env:Path = "C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:Path
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
+
 
 Write-Host "=== ChainVerify setup ===" -ForegroundColor Cyan
 Write-Host "Root: $Root"

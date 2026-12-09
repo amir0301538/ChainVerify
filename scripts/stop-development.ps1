@@ -5,7 +5,9 @@
   Never kills unrelated Node apps.
 #>
 $ErrorActionPreference = "Continue"
+$env:Path = "C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:Path
 $PidDir = Join-Path $PSScriptRoot ".pids"
+
 
 if (-not (Test-Path $PidDir)) {
   Write-Host "No PID directory — nothing to stop."

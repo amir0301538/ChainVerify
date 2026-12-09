@@ -5,8 +5,10 @@
   Only manages processes started by this script (PID file under scripts/.pids).
 #>
 $ErrorActionPreference = "Stop"
+$env:Path = "C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:Path
 $Root = Split-Path -Parent $PSScriptRoot
 $PidDir = Join-Path $PSScriptRoot ".pids"
+
 New-Item -ItemType Directory -Force -Path $PidDir | Out-Null
 Set-Location $Root
 

@@ -4,7 +4,9 @@
   Phase 1 health checks for ports, API, and optional deployment artifact.
 #>
 $ErrorActionPreference = "Continue"
+$env:Path = "C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\nodejs;C:\Program Files\Git\cmd;" + $env:Path
 $Root = Split-Path -Parent $PSScriptRoot
+
 
 function Test-PortListen([int]$Port) {
   try {
