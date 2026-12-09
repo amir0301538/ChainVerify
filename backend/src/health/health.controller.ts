@@ -24,7 +24,7 @@ export class HealthController {
     return {
       status: 'ok',
       service: 'chainverify-api',
-      phase: 2,
+      phase: 4,
       timestamp: new Date().toISOString(),
       mongo: db,
       blockchain: chain,

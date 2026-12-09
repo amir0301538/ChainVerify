@@ -1,117 +1,169 @@
 import { useEffect, useState } from 'react';
-import { productsApi, transfersApi, healthApi } from '../../api/endpoints';
+import { blockchainTxApi } from '../../api/endpoints';
 import { apiErrorMessage } from '../../api/client';
 import {
+  Button,
   EmptyState,
   ErrorState,
   LoadingSpinner,
   PageHeader,
+  StatusBadge,
   shorten,
 } from '../../components/ui';
 
-interface TxRow {
-  hash: string;
-  type: string;
-  related: string;
-}
-
 export function TransactionsMonitorPage() {
-  const [rows, setRows] = useState<TxRow[]>([]);
-  const [contract, setContract] = useState<string>('');
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [items, setItems] = useState<
+    Awaited<ReturnType<typeof blockchainTxApi.list>>['items']
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const limit = 20;
+
+  async function load(nextPage = page) {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await blockchainTxApi.list({
+        q: q || undefined,
+        type: type || undefined,
+        status: status || undefined,
+        page: nextPage,
+        limit,
+      });
+      setItems(res.items);
+      setTotal(res.total);
+      setPage(res.page);
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    void (async () => {
-      try {
-        const chain = await healthApi.blockchain();
-        setContract(chain.contractAddress || '');
-        const products = await productsApi.list();
-        const txs: TxRow[] = [];
-        for (const p of products) {
-          if (p.registrationTxHash) {
-            txs.push({
-              hash: p.registrationTxHash,
-              type: 'REGISTER_PRODUCT',
-              related: p.publicProductId,
-            });
-          }
-          const transfers = await transfersApi.list(p.publicProductId).catch(() => []);
-          for (const t of transfers) {
-            if (t.initiationTxHash) {
-              txs.push({
-                hash: t.initiationTxHash,
-                type: 'TRANSFER_INITIATE',
-                related: t.publicProductId,
-              });
-            }
-            if (t.receiptTxHash) {
-              txs.push({
-                hash: t.receiptTxHash,
-                type: 'TRANSFER_RECEIVE',
-                related: t.publicProductId,
-              });
-            }
-          }
-        }
-        setRows(txs);
-      } catch (err) {
-        setError(apiErrorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    })();
+    void load(1);
   }, []);
 
-  if (loading) return <LoadingSpinner />;
-  if (error) return <ErrorState message={error} />;
+  const pages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div>
       <PageHeader
         title="Blockchain transaction monitor"
-        subtitle={`Derived from product/transfer records (no dedicated block explorer configured). Contract ${shorten(contract, 6)}`}
+        subtitle="Live records from blockchainTransactions (backend-verified receipts)"
       />
-      <div className="cv-card mb-4 border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        Gap: Phase 2 does not expose a `GET /blockchain-transactions` list API. This page
-        aggregates known hashes from products and transfers instead of inventing explorer links.
+      <div className="cv-card mb-4 grid gap-3 p-4 sm:grid-cols-4">
+        <input
+          className="cv-input"
+          placeholder="Search hash/sender…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <select className="cv-input" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">All types</option>
+          <option value="AUTHORIZE_PARTICIPANT">AUTHORIZE_PARTICIPANT</option>
+          <option value="REGISTER_PRODUCT">REGISTER_PRODUCT</option>
+          <option value="TRANSFER_INITIATE">TRANSFER_INITIATE</option>
+          <option value="TRANSFER_RECEIVE">TRANSFER_RECEIVE</option>
+        </select>
+        <select
+          className="cv-input"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="CONFIRMED">CONFIRMED</option>
+          <option value="PENDING">PENDING</option>
+          <option value="FAILED">FAILED</option>
+        </select>
+        <Button type="button" onClick={() => void load(1)}>
+          Apply filters
+        </Button>
       </div>
-      {!rows.length ? (
-        <EmptyState title="No transactions yet" message="Register products or run transfers first." />
-      ) : (
+
+      {error ? <ErrorState message={error} /> : null}
+      {loading ? <LoadingSpinner /> : null}
+
+      {!loading && !items.length ? (
+        <EmptyState
+          title="No transactions recorded"
+          message="Verified receipts appear here after on-chain confirmations."
+        />
+      ) : null}
+
+      {!loading && items.length ? (
         <div className="cv-card overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Related product</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Sender</th>
+                <th className="px-4 py-3">Block</th>
+                <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">Tx hash</th>
-                <th className="px-4 py-3" />
+                <th className="px-4 py-3">When</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={`${r.type}-${r.hash}`} className="border-t border-slate-100">
+              {items.map((r) => (
+                <tr key={r.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">{r.type}</td>
-                  <td className="px-4 py-3">{r.related}</td>
                   <td className="px-4 py-3">
-                    <code className="break-all text-xs">{r.hash}</code>
+                    <StatusBadge status={r.status} />
+                  </td>
+                  <td className="px-4 py-3">{shorten(r.sender)}</td>
+                  <td className="px-4 py-3">{r.blockNumber}</td>
+                  <td className="px-4 py-3">
+                    {(r.product as { publicProductId?: string } | null)?.publicProductId ||
+                      '—'}
                   </td>
                   <td className="px-4 py-3">
+                    <code className="break-all text-xs">{r.txHash}</code>
                     <button
-                      className="text-[var(--cv-blue)] underline"
+                      className="ml-2 text-[var(--cv-blue)] underline"
                       type="button"
-                      onClick={() => navigator.clipboard.writeText(r.hash)}
+                      onClick={() => navigator.clipboard.writeText(r.txHash)}
                     >
                       Copy
                     </button>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {r.createdAt ? new Date(r.createdAt).toLocaleString() : '—'}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      )}
+      ) : null}
+
+      <div className="mt-4 flex items-center gap-3">
+        <Button
+          variant="ghost"
+          type="button"
+          disabled={page <= 1}
+          onClick={() => void load(page - 1)}
+        >
+          Previous
+        </Button>
+        <span className="text-sm text-slate-600">
+          Page {page} / {pages} ({total} total)
+        </span>
+        <Button
+          variant="ghost"
+          type="button"
+          disabled={page >= pages}
+          onClick={() => void load(page + 1)}
+        >
+          Next
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { participantsApi, productsApi, transfersApi } from '../../api/endpoints';
+import { productsApi, transfersApi } from '../../api/endpoints';
 import { apiErrorMessage } from '../../api/client';
 import { sendContractTx, txErrorMessage } from '../../lib/wallet';
 import { setLastTxHash, setTxPending } from '../../store/walletSlice';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { QRCodeDisplay } from '../../components/QRCodeDisplay';
 import { ProductTimeline } from '../../components/ProductTimeline';
+import { ParticipantSelector } from '../../components/ParticipantSelector';
 import {
   Button,
   ErrorState,
@@ -16,7 +17,7 @@ import {
   shorten,
 } from '../../components/ui';
 import { TransactionStatus } from '../../components/WalletConnectButton';
-import type { HistoryEvent, Product, Transfer, User } from '../../types';
+import type { HistoryEvent, Product, Transfer } from '../../types';
 
 export function ProductDetailPage() {
   const { id = '' } = useParams();
@@ -26,7 +27,6 @@ export function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [history, setHistory] = useState<HistoryEvent[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
-  const [recipients, setRecipients] = useState<User[]>([]);
   const [recipientId, setRecipientId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -51,42 +51,23 @@ export function ProductDetailPage() {
       setLoading(true);
       try {
         await reload();
-        if (user.role === 'ADMIN') {
-          setRecipients(
-            (await participantsApi.list('ACTIVE')).filter((r) => r.role !== 'ADMIN'),
-          );
-        } else {
-          // Non-admins: list ACTIVE users via products' counterparties isn't available;
-          // use participants endpoint only if ADMIN. For manufacturers/distributors,
-          // fetch all products' owners is insufficient — use admin-less approach:
-          // recipients must be selected from ACTIVE participants. Backend requires
-          // recipientUserId; manufacturers need a list. Phase 2 only exposes
-          // /participants to ADMIN. Documented gap fallback: ask for Mongo user id.
-          setRecipients([]);
-        }
       } catch (err) {
         setError(apiErrorMessage(err));
       } finally {
         setLoading(false);
       }
     })();
-  }, [id, user.role]);
-
-  const eligibleRecipients = useMemo(() => {
-    return recipients.filter(
-      (r) =>
-        r.walletAddress &&
-        String(r._id || r.id) !== uid &&
-        r.accountStatus === 'ACTIVE',
-    );
-  }, [recipients, uid]);
+  }, [id]);
 
   async function initiateTransfer() {
     if (!product || !recipientId) return;
     setError(null);
     setMessage(null);
     try {
-      const initiated = await transfersApi.initiate(product.publicProductId, recipientId);
+      const initiated = await transfersApi.initiate(
+        product.publicProductId,
+        recipientId,
+      );
       setMessage('Transfer record created. Confirm transferProduct in MetaMask…');
       dispatch(setTxPending(true));
       const { hash } = await sendContractTx(
@@ -158,36 +139,17 @@ export function ProductDetailPage() {
         )}
       </div>
 
-      {isOwner && product.registrationStatus === 'REGISTERED' && user.accountStatus === 'ACTIVE' ? (
+      {isOwner &&
+      product.registrationStatus === 'REGISTERED' &&
+      user.accountStatus === 'ACTIVE' ? (
         <div className="cv-card mt-6 p-5">
           <h2 className="font-semibold">Initiate transfer</h2>
-          {user.role === 'ADMIN' || eligibleRecipients.length ? (
-            <select
-              className="cv-input mt-3"
-              value={recipientId}
-              onChange={(e) => setRecipientId(e.target.value)}
-            >
-              <option value="">Select ACTIVE recipient</option>
-              {eligibleRecipients.map((r) => (
-                <option key={String(r._id)} value={String(r._id)}>
-                  {r.name} · {r.role} · {shorten(r.walletAddress)}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div className="mt-3">
-              <p className="text-sm text-slate-600">
-                Recipient list API is admin-only in Phase 2. Paste the recipient Mongo user id
-                (from admin) to initiate a transfer.
-              </p>
-              <input
-                className="cv-input mt-2"
-                placeholder="Recipient user id"
-                value={recipientId}
-                onChange={(e) => setRecipientId(e.target.value)}
-              />
-            </div>
-          )}
+          <p className="mt-1 text-sm text-slate-600">
+            Search ACTIVE participants from the secure directory (excludes you and ADMIN).
+          </p>
+          <div className="mt-3">
+            <ParticipantSelector value={recipientId} onChange={setRecipientId} />
+          </div>
           <Button
             className="mt-3"
             type="button"

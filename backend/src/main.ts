@@ -2,10 +2,18 @@ import './config/load-env';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false, // API-only; SPA serves its own CSP
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
   const corsOrigins = (
     process.env.CORS_ORIGINS ??
@@ -29,9 +37,9 @@ async function bootstrap() {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ChainVerify API')
     .setDescription(
-      'Phase 2 — auth, wallets, participants, products, transfers, verification',
+      'Phase 4 — auth, wallets, participants directory, products, transfers, verification, tx monitor',
     )
-    .setVersion('0.2.0')
+    .setVersion('0.4.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);

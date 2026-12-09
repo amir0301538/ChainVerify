@@ -52,10 +52,13 @@ if (Test-PortListen 8545) {
   }
 }
 
-# 2) Deploy smoke contract
-Write-Host "Deploying SmokeTest to localhost..."
-npm run deploy:local -w blockchain
-if ($LASTEXITCODE -ne 0) { throw "Deploy failed" }
+# 2) Deploy SupplyChain (and keep SmokeTest optional)
+Write-Host "Deploying SupplyChain to localhost..."
+npm run deploy:supplychain -w blockchain
+if ($LASTEXITCODE -ne 0) { throw "SupplyChain deploy failed" }
+& (Join-Path $PSScriptRoot "sync-deployment.ps1")
+
+
 
 # 3) Nest backend
 if (Test-PortListen 3000) {

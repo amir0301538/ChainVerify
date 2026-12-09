@@ -5,7 +5,7 @@ export class AppService {
   getInfo() {
     return {
       name: 'ChainVerify API',
-      phase: 2,
+      phase: 4,
       docs: '/api/docs',
       health: '/api/v1/health',
     };

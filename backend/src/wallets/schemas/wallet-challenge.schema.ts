@@ -16,7 +16,11 @@ export class WalletChallenge {
 
   @Prop({ required: true })
   expiresAt!: Date;
+
+  @Prop({ type: Boolean, default: false })
+  used!: boolean;
 }
+
 
 export const WalletChallengeSchema =
   SchemaFactory.createForClass(WalletChallenge);

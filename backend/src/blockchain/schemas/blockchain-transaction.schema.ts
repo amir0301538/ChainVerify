@@ -46,3 +46,7 @@ export class BlockchainTransaction {
 export const BlockchainTransactionSchema = SchemaFactory.createForClass(
   BlockchainTransaction,
 );
+BlockchainTransactionSchema.index({ type: 1, createdAt: -1 });
+BlockchainTransactionSchema.index({ status: 1, createdAt: -1 });
+BlockchainTransactionSchema.index({ sender: 1, createdAt: -1 });
+

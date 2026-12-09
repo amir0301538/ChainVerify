@@ -52,9 +52,33 @@ export class TransfersService {
     if (recipient.accountStatus !== AccountStatus.ACTIVE) {
       throw new BadRequestException('Recipient must be ACTIVE');
     }
+    if (String(recipient._id) === user.userId) {
+      throw new BadRequestException('Cannot transfer to yourself');
+    }
+    if (recipient.role === 'ADMIN') {
+      throw new BadRequestException('ADMIN cannot be a transfer recipient');
+    }
     if (recipient.walletAddress === user.walletAddress) {
       throw new BadRequestException('Cannot transfer to yourself');
     }
+    // Enforce on-chain authorization visibility when RPC is available
+    try {
+      const authorized = await this.blockchain.isAuthorized(
+        recipient.walletAddress,
+      );
+      if (!authorized) {
+        throw new BadRequestException(
+          'Recipient wallet is not authorized on-chain',
+        );
+      }
+    } catch (err) {
+      if (err instanceof BadRequestException) throw err;
+      // If chain is down, fail closed for transfers
+      throw new BadRequestException(
+        'Unable to verify recipient on-chain authorization',
+      );
+    }
+
 
     const transfer = await this.transferModel.create({
       productId: product._id,

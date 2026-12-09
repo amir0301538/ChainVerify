@@ -55,7 +55,7 @@ export class WalletsService {
     signature: string,
   ) {
     const challenge = await this.challengeModel
-      .findOne({ userId })
+      .findOne({ userId, used: { $ne: true } })
       .sort({ createdAt: -1 });
     if (!challenge) throw new NotFoundException('No active wallet challenge');
     if (challenge.expiresAt.getTime() < Date.now()) {
@@ -72,6 +72,16 @@ export class WalletsService {
     const normalized = getAddress(walletAddress).toLowerCase();
     if (recovered.toLowerCase() !== normalized) {
       throw new BadRequestException('Recovered address does not match wallet');
+    }
+
+    // Consume challenge immediately to prevent replay
+    const consumed = await this.challengeModel.findOneAndUpdate(
+      { _id: challenge._id, used: { $ne: true } },
+      { $set: { used: true } },
+      { new: true },
+    );
+    if (!consumed) {
+      throw new BadRequestException('Wallet challenge already used');
     }
 
     const taken = await this.userModel.findOne({
@@ -96,3 +106,4 @@ export class WalletsService {
     };
   }
 }
+

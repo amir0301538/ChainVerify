@@ -123,4 +123,68 @@ export class ParticipantsService {
   getStatus(userId: string) {
     return this.userModel.findById(userId).select('-passwordHash');
   }
+
+  /**
+   * Public directory for ACTIVE participants eligible as transfer recipients.
+   * Excludes secrets; excludes current user; optional role/search/pagination.
+   */
+  async directory(params: {
+    currentUserId: string;
+    role?: ParticipantRole;
+    q?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, params.page || 1);
+    const limit = Math.min(50, Math.max(1, params.limit || 20));
+    const filter: Record<string, unknown> = {
+      accountStatus: AccountStatus.ACTIVE,
+      walletAddress: { $type: 'string', $ne: null },
+      role: { $ne: ParticipantRole.ADMIN },
+      _id: { $ne: params.currentUserId },
+    };
+    if (
+      params.role &&
+      params.role !== ParticipantRole.ADMIN &&
+      Object.values(ParticipantRole).includes(params.role)
+    ) {
+      filter.role = params.role;
+    }
+    if (params.q?.trim()) {
+      const q = params.q.trim();
+      filter.$or = [
+        { name: { $regex: q, $options: 'i' } },
+        { email: { $regex: q, $options: 'i' } },
+        { walletAddress: { $regex: q, $options: 'i' } },
+      ];
+    }
+
+    const [total, rows] = await Promise.all([
+      this.userModel.countDocuments(filter),
+      this.userModel
+        .find(filter)
+        .select('name email role accountStatus walletAddress createdAt')
+        .sort({ name: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean()
+        .exec(),
+    ]);
+
+    return {
+      page,
+      limit,
+      total,
+      items: rows.map((r) => ({
+        id: String(r._id),
+        name: r.name,
+        email: r.email,
+        role: r.role,
+        accountStatus: r.accountStatus,
+        walletAddress: r.walletAddress,
+        eligible: true,
+      })),
+    };
+  }
 }
+

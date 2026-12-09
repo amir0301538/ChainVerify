@@ -9,10 +9,13 @@ describe('WalletsService signature verify', () => {
     const challengeModel = {
       findOne: jest.fn().mockReturnValue({
         sort: jest.fn().mockResolvedValue({
+          _id: 'c1',
           message: 'hello-chainverify',
           expiresAt: new Date(Date.now() + 60_000),
+          used: false,
         }),
       }),
+      findOneAndUpdate: jest.fn().mockResolvedValue({ _id: 'c1', used: true }),
       deleteMany: jest.fn(),
     };
     const userModel = {
@@ -34,6 +37,7 @@ describe('WalletsService signature verify', () => {
       signature,
     );
     expect(result.walletAddress).toBe(wallet.address.toLowerCase());
+    expect(challengeModel.findOneAndUpdate).toHaveBeenCalled();
   });
 
   it('rejects mismatched address', async () => {
@@ -42,10 +46,13 @@ describe('WalletsService signature verify', () => {
     const challengeModel = {
       findOne: jest.fn().mockReturnValue({
         sort: jest.fn().mockResolvedValue({
+          _id: 'c1',
           message: 'hello-chainverify',
           expiresAt: new Date(Date.now() + 60_000),
+          used: false,
         }),
       }),
+      findOneAndUpdate: jest.fn(),
       deleteMany: jest.fn(),
     };
     const service = new WalletsService(
@@ -57,5 +64,6 @@ describe('WalletsService signature verify', () => {
     await expect(
       service.verifyChallenge('user1', other.address, signature),
     ).rejects.toBeInstanceOf(BadRequestException);
+    expect(challengeModel.findOneAndUpdate).not.toHaveBeenCalled();
   });
 });

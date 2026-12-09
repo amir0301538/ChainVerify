@@ -18,7 +18,9 @@ import { JwtStrategy } from './jwt.strategy';
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_SECRET') || 'dev-only-insecure',
         signOptions: {
-          expiresIn: (config.get<string>('JWT_EXPIRES_IN') || '8h') as `${number}h`,
+          // Prefer short-lived access tokens (sessionStorage mitigation)
+          expiresIn: (config.get<string>('JWT_EXPIRES_IN') || '1h') as `${number}h`,
+
         },
       }),
     }),

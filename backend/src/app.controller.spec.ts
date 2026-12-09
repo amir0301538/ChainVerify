@@ -18,7 +18,7 @@ describe('AppController', () => {
     it('should return phase info', () => {
       expect(appController.getRoot()).toEqual({
         name: 'ChainVerify API',
-        phase: 2,
+        phase: 4,
         docs: '/api/docs',
         health: '/api/v1/health',
       });

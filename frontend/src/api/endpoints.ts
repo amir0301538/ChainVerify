@@ -35,12 +35,37 @@ export const walletsApi = {
       .then((r) => r.data),
 };
 
+export interface DirectoryItem {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  accountStatus: string;
+  walletAddress: string | null;
+  eligible: boolean;
+}
+
 export const participantsApi = {
+  directory: (params?: {
+    role?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+  }) =>
+    api
+      .get<{
+        page: number;
+        limit: number;
+        total: number;
+        items: DirectoryItem[];
+      }>('/participants/directory', { params })
+      .then((r) => r.data),
   list: (status?: AccountStatus) =>
     api
       .get<User[]>('/participants', { params: status ? { status } : undefined })
       .then((r) => r.data),
   get: (id: string) => api.get<User>(`/participants/${id}`).then((r) => r.data),
+
   approve: (id: string) =>
     api
       .post<{ user: User; nextStep: ContractCallInfo }>(`/participants/${id}/approve`)
@@ -131,7 +156,38 @@ export const transfersApi = {
       .then((r) => r.data),
 };
 
+export const blockchainTxApi = {
+  list: (params?: {
+    q?: string;
+    type?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }) =>
+    api
+      .get<{
+        page: number;
+        limit: number;
+        total: number;
+        items: Array<{
+          id: string;
+          txHash: string;
+          type: string;
+          sender: string;
+          contractAddress: string;
+          chainId: number;
+          blockNumber: number;
+          status: string;
+          product?: { publicProductId?: string } | null;
+          transfer?: { publicProductId?: string; status?: string } | null;
+          createdAt?: string;
+        }>;
+      }>('/blockchain-transactions', { params })
+      .then((r) => r.data),
+};
+
 export const healthApi = {
+
   ready: () =>
     api
       .get<{
