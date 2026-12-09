@@ -1,0 +1,27 @@
+{
+  "name": "chainverify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ChainVerify — blockchain supply-chain verification platform (Phase 1 scaffold)",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "blockchain",
+    "shared"
+  ],
+  "scripts": {
+    "setup": "powershell -ExecutionPolicy Bypass -File ./scripts/setup.ps1",
+    "dev:start": "powershell -ExecutionPolicy Bypass -File ./scripts/start-development.ps1",
+    "dev:stop": "powershell -ExecutionPolicy Bypass -File ./scripts/stop-development.ps1",
+    "health": "powershell -ExecutionPolicy Bypass -File ./scripts/check-health.ps1",
+    "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend && npm run compile -w blockchain",
+    "test": "npm run test -w shared && npm run test -w backend --if-present && npm run test -w blockchain --if-present",
+    "frontend:dev": "npm run dev -w frontend",
+    "backend:dev": "npm run start:dev -w backend",
+    "blockchain:node": "npm run node -w blockchain",
+    "blockchain:deploy": "npm run deploy:local -w blockchain"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

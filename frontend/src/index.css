@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+:root {
+  --cv-ink: #0f1c2e;
+  --cv-accent: #1a7a5c;
+  --cv-sand: #e8e2d6;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+  color: var(--cv-ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, #d9efe6 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 10%, #f0e6d4 0%, transparent 45%),
+    linear-gradient(180deg, #f7f4ee 0%, #eef2f0 100%);
+}
