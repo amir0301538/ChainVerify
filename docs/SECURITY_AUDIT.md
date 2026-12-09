@@ -47,3 +47,10 @@ Hardhat suite still covers access control, pending transfer rules, revoked parti
 - XSS could still exfiltrate sessionStorage JWT — prefer future HttpOnly refresh design.
 - CSP is relaxed for Vite/MetaMask local demo.
 - Public verify endpoint is rate-limited globally but not CAPTCHA-protected.
+
+## Phase 5 re-check (2026-12-09 Asia/Karachi)
+
+- Git-tracked secrets: none found beyond documented local seed **defaults in code** (hashed at runtime; not printed). Prefer setting `ADMIN_PASSWORD` / `DEMO_PASSWORD` via env.
+- `.env.example` `JWT_EXPIRES_IN` aligned to code default `1h`.
+- No auth architecture rewrite in Phase 5.
+- Interactive MetaMask E2E still manual / not agent-executed.
