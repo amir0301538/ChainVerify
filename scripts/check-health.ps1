@@ -36,7 +36,8 @@ if (Test-Path $deployFile) {
 }
 
 try {
-  $health = Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/v1/health" -TimeoutSec 5
+  $health = Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/v1/health" -TimeoutSec 20
+
   Write-Host "API health:" ($health | ConvertTo-Json -Compress)
 } catch {
   Write-Host "API health: UNREACHABLE — $($_.Exception.Message)" -ForegroundColor Yellow

@@ -30,7 +30,8 @@ export class HealthController {
     };
 
     if (uri) {
-      const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+      const client = new MongoClient(uri, { serverSelectionTimeoutMS: 2500 });
+
       try {
         await client.connect();
         await client.db().admin().ping();
