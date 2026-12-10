@@ -15,16 +15,35 @@ async function bootstrap() {
     }),
   );
 
-  const corsOrigins = (
+  // Local Vite is often opened as 127.0.0.1 while env historically listed localhost —
+  // browsers treat those as different Origins. Keep an explicit allowlist (never '*')
+  // when credentials are enabled.
+  const defaultLocalOrigins = [
+    'http://127.0.0.1:5173',
+    'http://localhost:5173',
+  ];
+  const envOrigins = (
     process.env.CORS_ORIGINS ??
     process.env.FRONTEND_URL ??
-    'http://localhost:5173'
+    ''
   )
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
+  const corsOrigins = [...new Set([...defaultLocalOrigins, ...envOrigins])];
 
-  app.enableCors({ origin: corsOrigins, credentials: true });
+  app.enableCors({
+    origin: corsOrigins,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Accept',
+      'Origin',
+      'X-Requested-With',
+    ],
+  });
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(
     new ValidationPipe({

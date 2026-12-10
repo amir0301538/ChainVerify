@@ -11,6 +11,8 @@ ChainVerify is a **demo-ready local university release**: monorepo with React fr
 
 **Interactive MetaMask browser E2E:** **NOT RUN** (requires human approval of popups). Checklist: `METAMASK_MANUAL_E2E_CHECKLIST.md`.
 
+**CORS fix (2026-12-10 Asia/Karachi):** Registration from `http://127.0.0.1:5173` failed because allowlist only had `http://localhost:5173`. Fixed in `backend/src/main.ts` + env templates. Verified OPTIONS/POST/Playwright register + Atlas bcrypt persistence. Details: `CORS_FIX_REPORT.md`.
+
 ## 2. Implemented modules
 
 Auth/RBAC · wallets · participants (+ directory) · products (+ hash + verify) · transfers · blockchain confirmation + listing · health · shared hashing · Solidity SupplyChain · frontend role UIs · Playwright public E2E · demo/admin seeds · PowerShell lifecycle scripts.
