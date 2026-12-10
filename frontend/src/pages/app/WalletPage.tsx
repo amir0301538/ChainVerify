@@ -1,6 +1,11 @@
 import { useEffect } from 'react';
 import { config } from '../../config';
-import { hasMetaMask, switchToLocalNetwork, getNetworkState } from '../../lib/wallet';
+import {
+  getAddressSafe,
+  hasMetaMask,
+  switchToLocalNetwork,
+  getNetworkState,
+} from '../../lib/wallet';
 import { setInstalled, setWallet } from '../../store/walletSlice';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Button, PageHeader } from '../../components/ui';
@@ -19,18 +24,18 @@ export function WalletPage() {
 
     const onAccounts = (...args: unknown[]) => {
       const accounts = args[0] as string[];
+      // Partial update — do not wipe chainId via a stale closure.
       dispatch(
         setWallet({
-          address: accounts?.[0] || null,
-          chainId: wallet.chainId,
+          address: accounts?.[0] ? getAddressSafe(accounts[0]) : null,
         }),
       );
     };
     const onChain = (...args: unknown[]) => {
       const chainIdHex = String(args[0]);
+      // Partial update — do not wipe connectedAddress via a stale closure.
       dispatch(
         setWallet({
-          address: wallet.connectedAddress,
           chainId: Number.parseInt(chainIdHex, 16),
         }),
       );

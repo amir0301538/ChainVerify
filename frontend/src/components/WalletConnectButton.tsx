@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { walletsApi } from '../api/endpoints';
 import { apiErrorMessage } from '../api/client';
 import {
+  addressesMatch,
   connectWallet,
   hasMetaMask,
   signMessage,
@@ -20,11 +21,38 @@ import {
 import { useAppDispatch, useAppSelector } from '../store';
 import { Button, shorten } from './ui';
 
+function walletLinkStatus(
+  connectedAddress: string | null,
+  linkedAddress: string | null | undefined,
+  chainId: number | null,
+): 'verified' | 'mismatch' | 'connected_unlinked' | 'wrong_network' | 'disconnected' {
+  if (!connectedAddress) return 'disconnected';
+  if (chainId != null && chainId !== config.chainId) return 'wrong_network';
+  if (!linkedAddress) return 'connected_unlinked';
+  if (addressesMatch(connectedAddress, linkedAddress)) return 'verified';
+  return 'mismatch';
+}
+
 export function WalletStatus() {
   const wallet = useAppSelector((s) => s.wallet);
   const user = useAppSelector((s) => s.auth.user);
-  const wrongNetwork =
-    wallet.chainId != null && wallet.chainId !== config.chainId;
+  const status = walletLinkStatus(
+    wallet.connectedAddress,
+    user?.walletAddress,
+    wallet.chainId,
+  );
+  const wrongNetwork = status === 'wrong_network';
+
+  const statusLabel =
+    status === 'verified'
+      ? 'Verified (MetaMask matches backend-linked wallet)'
+      : status === 'mismatch'
+        ? 'Mismatch — connected wallet differs from backend-linked'
+        : status === 'connected_unlinked'
+          ? 'Connected but not linked — sign to verify'
+          : status === 'wrong_network'
+            ? 'Wrong network'
+            : 'Not connected';
 
   return (
     <div className="cv-card flex flex-col gap-2 p-4 text-sm">
@@ -32,6 +60,20 @@ export function WalletStatus() {
         <span className="font-semibold text-[var(--cv-navy)]">Wallet</span>
         <WalletConnectButton />
       </div>
+      <p>
+        Status:{' '}
+        <span
+          className={
+            status === 'verified'
+              ? 'font-medium text-emerald-800'
+              : wrongNetwork || status === 'mismatch'
+                ? 'font-medium text-amber-800'
+                : 'text-slate-700'
+          }
+        >
+          {statusLabel}
+        </span>
+      </p>
       <p>
         Connected:{' '}
         <code>{shorten(wallet.connectedAddress)}</code>
@@ -62,6 +104,12 @@ export function WalletConnectButton() {
   const auth = useAppSelector((s) => s.auth);
   const [busy, setBusy] = useState(false);
 
+  const linkStatus = walletLinkStatus(
+    wallet.connectedAddress,
+    auth.user?.walletAddress,
+    wallet.chainId,
+  );
+
   async function onConnectAndLink() {
     setBusy(true);
     dispatch(setWalletError(null));
@@ -89,6 +137,12 @@ export function WalletConnectButton() {
           signature,
         });
         await dispatch(refreshMe());
+      } else {
+        dispatch(
+          setWalletError(
+            'Wallet connected, but you must be signed in to link it to your account.',
+          ),
+        );
       }
     } catch (err) {
       dispatch(setWalletError(txErrorMessage(err) || apiErrorMessage(err)));
@@ -98,17 +152,27 @@ export function WalletConnectButton() {
     }
   }
 
+  const label =
+    busy || wallet.linking
+      ? 'Connecting…'
+      : linkStatus === 'verified'
+        ? 'Verified'
+        : wallet.connectedAddress
+          ? 'Reconnect / Re-verify'
+          : 'Connect MetaMask';
+
   return (
     <Button
       variant="teal"
       onClick={onConnectAndLink}
       disabled={busy || wallet.linking}
+      title={
+        linkStatus === 'verified'
+          ? 'Wallet already verified. Click to re-verify with MetaMask.'
+          : undefined
+      }
     >
-      {busy || wallet.linking
-        ? 'Connecting…'
-        : wallet.connectedAddress
-          ? 'Reconnect / Re-verify'
-          : 'Connect MetaMask'}
+      {label}
     </Button>
   );
 }

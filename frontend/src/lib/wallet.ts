@@ -19,6 +19,24 @@ export function hasMetaMask(): boolean {
   return Boolean(window.ethereum?.isMetaMask || window.ethereum);
 }
 
+/** Case-insensitive equality for EIP-55 / lowercase addresses. */
+export function addressesMatch(
+  a?: string | null,
+  b?: string | null,
+): boolean {
+  if (!a || !b) return false;
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+/** Checksum when possible; otherwise return the raw string. */
+export function getAddressSafe(address: string): string {
+  try {
+    return getAddress(address);
+  } catch {
+    return address;
+  }
+}
+
 export async function getBrowserProvider() {
   if (!window.ethereum) {
     throw new Error('MetaMask is not installed');

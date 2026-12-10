@@ -31,10 +31,18 @@ const walletSlice = createSlice({
     },
     setWallet(
       state,
-      action: PayloadAction<{ address: string | null; chainId: number | null }>,
+      action: PayloadAction<{
+        address?: string | null;
+        chainId?: number | null;
+      }>,
     ) {
-      state.connectedAddress = action.payload.address;
-      state.chainId = action.payload.chainId;
+      // Partial updates so accountsChanged / chainChanged do not wipe the other field.
+      if ('address' in action.payload) {
+        state.connectedAddress = action.payload.address ?? null;
+      }
+      if ('chainId' in action.payload) {
+        state.chainId = action.payload.chainId ?? null;
+      }
       state.error = null;
     },
     setLinking(state, action: PayloadAction<boolean>) {
