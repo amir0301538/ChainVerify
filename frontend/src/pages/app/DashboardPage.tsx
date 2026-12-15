@@ -64,7 +64,7 @@ export function DashboardPage() {
         subtitle="Live data from ChainVerify APIs"
         actions={<StatusBadge status={user.accountStatus} />}
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {user.role === 'ADMIN' ? (
           <>
             <DashboardCard title="Participants" value={participants.length} />

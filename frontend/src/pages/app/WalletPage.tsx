@@ -55,16 +55,20 @@ export function WalletPage() {
         subtitle={`${config.networkName} · RPC ${config.rpcUrl} · chainId ${config.chainId}`}
       />
       {!wallet.installed ? (
-        <div className="cv-card mb-4 border-amber-200 bg-amber-50 p-4 text-amber-900">
+        <div className="cv-card mb-4 border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:p-4">
           MetaMask was not detected. Install the browser extension to continue.
         </div>
       ) : null}
       {wallet.chainId != null && wallet.chainId !== config.chainId ? (
-        <div className="cv-card mb-4 border-amber-200 bg-amber-50 p-4">
-          <p className="text-amber-900">
+        <div className="cv-card mb-4 border-amber-200 bg-amber-50 p-3 sm:p-4">
+          <p className="text-sm text-amber-900 sm:text-base">
             Wrong network. Expected chainId {config.chainId}.
           </p>
-          <Button className="mt-3" type="button" onClick={() => void switchToLocalNetwork()}>
+          <Button
+            className="mt-3 w-full sm:w-auto"
+            type="button"
+            onClick={() => void switchToLocalNetwork()}
+          >
             Switch / add ChainVerify Local
           </Button>
         </div>

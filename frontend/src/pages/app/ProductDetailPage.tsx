@@ -151,7 +151,7 @@ export function ProductDetailPage() {
             <ParticipantSelector value={recipientId} onChange={setRecipientId} />
           </div>
           <Button
-            className="mt-3"
+            className="mt-3 w-full sm:w-auto"
             type="button"
             disabled={!recipientId || wallet.txPending}
             onClick={() => void initiateTransfer()}
@@ -171,9 +171,9 @@ export function ProductDetailPage() {
           <div className="space-y-3">
             {transfers.map((t) => (
               <div key={t._id} className="cv-card p-4 text-sm">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <StatusBadge status={t.status} />
-                  <span className="text-xs text-slate-500">{t._id}</span>
+                  <span className="cv-mono-clip max-w-full text-xs text-slate-500">{t._id}</span>
                 </div>
                 <p className="mt-2">
                   {shorten(t.senderWallet)} → {shorten(t.recipientWallet)}

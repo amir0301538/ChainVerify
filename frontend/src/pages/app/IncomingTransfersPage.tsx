@@ -97,23 +97,24 @@ export function IncomingTransfersPage() {
       ) : (
         <div className="space-y-3">
           {rows.map((t) => (
-            <div key={t._id} className="cv-card p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+            <div key={t._id} className="cv-card p-4 sm:p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="min-w-0">
                   <Link
-                    className="font-semibold text-[var(--cv-blue)]"
+                    className="break-all font-semibold text-[var(--cv-blue)]"
                     to={`/app/products/${t.publicProductId}`}
                   >
                     {t.publicProductId}
                   </Link>
-                  <p className="text-sm text-slate-600">
-                    From {shorten(t.senderWallet)} · Status{' '}
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                    <span>From {shorten(t.senderWallet)}</span>
                     <StatusBadge status={t.status} />
                   </p>
                 </div>
                 {t.status === 'AWAITING_RECEIPT' ? (
                   <Button
                     type="button"
+                    className="w-full sm:w-auto"
                     disabled={wallet.txPending || user.accountStatus !== 'ACTIVE'}
                     onClick={() => void confirmReceipt(t)}
                   >

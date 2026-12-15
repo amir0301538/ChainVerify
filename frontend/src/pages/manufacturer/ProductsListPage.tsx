@@ -49,19 +49,19 @@ export function ProductsListPage({ mode }: { mode?: 'all' | 'mine' | 'inventory'
   return (
     <div>
       <PageHeader title={mode === 'all' ? 'All products' : mode === 'inventory' ? 'My inventory' : 'My products'} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         {rows.map((p) => (
           <Link
             key={p._id}
             to={`/app/products/${p.publicProductId}`}
-            className="cv-card block p-5 transition hover:border-[var(--cv-blue)]"
+            className="cv-card block p-4 transition hover:border-[var(--cv-blue)] sm:p-5"
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold text-[var(--cv-navy)]">
+              <div className="min-w-0">
+                <p className="break-words font-semibold text-[var(--cv-navy)]">
                   {p.metadata.productName}
                 </p>
-                <p className="text-sm text-slate-500">{p.publicProductId}</p>
+                <p className="break-all text-sm text-slate-500">{p.publicProductId}</p>
               </div>
               <StatusBadge status={p.registrationStatus} />
             </div>

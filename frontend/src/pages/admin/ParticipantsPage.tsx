@@ -16,11 +16,59 @@ import {
   ErrorState,
   LoadingSpinner,
   PageHeader,
+  ResponsiveDataView,
   StatusBadge,
   shorten,
 } from '../../components/ui';
 import { TransactionStatus } from '../../components/WalletConnectButton';
 import type { ContractCallInfo, User } from '../../types';
+
+function ParticipantActions({
+  row,
+  onDetails,
+  onApprove,
+  onReject,
+  onPrepareOnChain,
+}: {
+  row: User;
+  onDetails: () => void;
+  onApprove: () => void;
+  onReject: () => void;
+  onPrepareOnChain: () => void | Promise<void>;
+}) {
+  return (
+    <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:flex-wrap">
+      <Button variant="ghost" type="button" className="w-full min-[400px]:w-auto" onClick={onDetails}>
+        Details
+      </Button>
+      {row.accountStatus === 'PENDING_APPROVAL' ? (
+        <>
+          <Button type="button" className="w-full min-[400px]:w-auto" onClick={onApprove}>
+            Approve
+          </Button>
+          <Button
+            variant="ghost"
+            type="button"
+            className="w-full min-[400px]:w-auto"
+            onClick={onReject}
+          >
+            Reject
+          </Button>
+        </>
+      ) : null}
+      {row.accountStatus === 'APPROVED_PENDING_CHAIN' ? (
+        <Button
+          type="button"
+          variant="teal"
+          className="w-full min-[400px]:w-auto"
+          onClick={() => void onPrepareOnChain()}
+        >
+          Prepare on-chain auth
+        </Button>
+      ) : null}
+    </div>
+  );
+}
 
 export function ParticipantsPage() {
   const [rows, setRows] = useState<User[]>([]);
@@ -121,87 +169,95 @@ export function ParticipantsPage() {
       {!rows.length ? (
         <EmptyState title="No participants" message="No applications found." />
       ) : (
-        <div className="cv-card overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Wallet</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={String(row._id)} className="border-b border-slate-100">
-                  <td className="px-4 py-3">{row.name}</td>
-                  <td className="px-4 py-3">{row.email}</td>
-                  <td className="px-4 py-3">{row.requestedRole}</td>
-                  <td className="px-4 py-3">{shorten(row.walletAddress, 5)}</td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={row.accountStatus} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => {
+        <ResponsiveDataView
+          desktop={
+            <table className="min-w-[720px] w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Role</th>
+                  <th className="px-4 py-3">Wallet</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={String(row._id)} className="border-b border-slate-100">
+                    <td className="px-4 py-3">{row.name}</td>
+                    <td className="px-4 py-3">{row.email}</td>
+                    <td className="px-4 py-3">{row.requestedRole}</td>
+                    <td className="px-4 py-3">{shorten(row.walletAddress, 5)}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={row.accountStatus} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <ParticipantActions
+                        row={row}
+                        onDetails={() => {
                           setSelected(row);
                           setNextStep(null);
                         }}
-                      >
-                        Details
-                      </Button>
-                      {row.accountStatus === 'PENDING_APPROVAL' ? (
-                        <>
-                          <Button type="button" onClick={() => void approve(row)}>
-                            Approve
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            onClick={() => {
-                              setSelected(row);
-                              setRejectOpen(true);
-                            }}
-                          >
-                            Reject
-                          </Button>
-                        </>
-                      ) : null}
-                      {row.accountStatus === 'APPROVED_PENDING_CHAIN' ? (
-                        <Button
-                          type="button"
-                          variant="teal"
-                          onClick={async () => {
-                            const res = await participantsApi.approve(
-                              String(row._id || row.id),
-                            );
-                            setSelected(res.user);
-                            setNextStep(res.nextStep);
-                          }}
-                        >
-                          Prepare on-chain auth
-                        </Button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        onApprove={() => void approve(row)}
+                        onReject={() => {
+                          setSelected(row);
+                          setRejectOpen(true);
+                        }}
+                        onPrepareOnChain={async () => {
+                          const res = await participantsApi.approve(
+                            String(row._id || row.id),
+                          );
+                          setSelected(res.user);
+                          setNextStep(res.nextStep);
+                        }}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          }
+          mobile={rows.map((row) => (
+            <div key={String(row._id)} className="cv-card space-y-3 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[var(--cv-navy)]">{row.name}</p>
+                  <p className="break-all text-sm text-slate-600">{row.email}</p>
+                </div>
+                <StatusBadge status={row.accountStatus} />
+              </div>
+              <p className="text-sm text-slate-600">
+                {row.requestedRole} · {shorten(row.walletAddress, 5)}
+              </p>
+              <ParticipantActions
+                row={row}
+                onDetails={() => {
+                  setSelected(row);
+                  setNextStep(null);
+                }}
+                onApprove={() => void approve(row)}
+                onReject={() => {
+                  setSelected(row);
+                  setRejectOpen(true);
+                }}
+                onPrepareOnChain={async () => {
+                  const res = await participantsApi.approve(String(row._id || row.id));
+                  setSelected(res.user);
+                  setNextStep(res.nextStep);
+                }}
+              />
+            </div>
+          ))}
+        />
       )}
 
       {selected ? (
-        <div className="cv-card mt-6 p-5">
+        <div className="cv-card mt-6 p-4 sm:p-5">
           <h2 className="font-semibold">{selected.name}</h2>
-          <p className="text-sm text-slate-600">{selected.email}</p>
-          <p className="mt-2 text-sm">
-            Wallet: <code>{selected.walletAddress || 'Not linked'}</code>
+          <p className="break-all text-sm text-slate-600">{selected.email}</p>
+          <p className="mt-2 break-all text-sm">
+            Wallet: <code className="cv-mono-clip">{selected.walletAddress || 'Not linked'}</code>
           </p>
           {nextStep ? (
             <div className="mt-4">

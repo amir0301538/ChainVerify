@@ -58,15 +58,18 @@ export function VerifyPage() {
   const authentic = result?.result === ('AUTHENTIC' as VerificationResult);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-semibold text-[var(--cv-navy)]">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      <h1
+        className="font-semibold text-[var(--cv-navy)]"
+        style={{ fontSize: 'var(--cv-text-title)' }}
+      >
         Public product verification
       </h1>
-      <p className="mt-2 text-slate-600">
+      <p className="mt-2 text-sm text-slate-600 sm:text-base">
         No account required. Enter a public product ID or scan a QR code.
       </p>
 
-      <form className="cv-card mt-6 space-y-3 p-5" onSubmit={onSubmit}>
+      <form className="cv-card mt-6 space-y-3 p-4 sm:p-5" onSubmit={onSubmit}>
         <FormField label="Public product ID">
           <input
             className="cv-input"
@@ -75,7 +78,9 @@ export function VerifyPage() {
             placeholder="CV-…"
           />
         </FormField>
-        <Button type="submit">Verify</Button>
+        <Button type="submit" className="w-full sm:w-auto">
+          Verify
+        </Button>
       </form>
 
       <div className="mt-4">
@@ -101,12 +106,14 @@ export function VerifyPage() {
 
       {result ? (
         <div
-          className={`cv-card mt-6 p-6 ${
+          className={`cv-card mt-6 p-4 sm:p-6 ${
             authentic ? 'border-emerald-300 bg-emerald-50' : 'border-amber-200 bg-amber-50'
           }`}
         >
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xl font-semibold">{result.publicProductId}</h2>
+            <h2 className="break-all text-lg font-semibold sm:text-xl">
+              {result.publicProductId}
+            </h2>
             <StatusBadge status={result.result} />
           </div>
           {authentic ? (

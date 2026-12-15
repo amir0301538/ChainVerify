@@ -24,10 +24,15 @@ export function LoginPage() {
   if (auth.status === 'authenticated') return <Navigate to="/app" replace />;
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-3xl font-semibold text-[var(--cv-navy)]">Login</h1>
+    <div className="mx-auto max-w-md px-4 py-8 sm:py-12">
+      <h1
+        className="font-semibold text-[var(--cv-navy)]"
+        style={{ fontSize: 'var(--cv-text-title)' }}
+      >
+        Login
+      </h1>
       <form
-        className="cv-card mt-6 space-y-4 p-6"
+        className="cv-card mt-6 space-y-4 p-4 sm:p-6"
         onSubmit={form.handleSubmit(async (values) => {
           dispatch(clearAuthError());
           const result = await dispatch(login(values));

@@ -72,7 +72,7 @@ export function RegisterProductPage() {
         subtitle="Backend computes SHA-256 metadata hash; MetaMask submits registerProduct"
       />
       <form
-        className="cv-card grid max-w-2xl gap-4 p-6"
+        className="cv-card grid max-w-2xl gap-4 p-4 sm:p-6"
         onSubmit={form.handleSubmit((v) => void onSubmit(v))}
       >
         <FormField label="Product name" error={form.formState.errors.productName?.message}>
@@ -101,13 +101,13 @@ export function RegisterProductPage() {
           <div className="rounded-md bg-sky-50 p-3 text-sm text-sky-900">{statusMsg}</div>
         ) : null}
         <TransactionStatus pending={wallet.txPending} hash={wallet.lastTxHash} />
-        <Button type="submit" disabled={wallet.txPending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={wallet.txPending}>
           Create & register on-chain
         </Button>
       </form>
 
       {product ? (
-        <div className="cv-card mt-6 max-w-2xl space-y-2 p-5 text-sm">
+        <div className="cv-card mt-6 max-w-2xl space-y-2 p-4 text-sm sm:p-5">
           <div className="flex items-center gap-2">
             <strong>{product.publicProductId}</strong>
             <StatusBadge status={product.registrationStatus} />

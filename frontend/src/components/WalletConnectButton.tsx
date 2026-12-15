@@ -164,6 +164,7 @@ export function WalletConnectButton() {
   return (
     <Button
       variant="teal"
+      className="w-full sm:w-auto"
       onClick={onConnectAndLink}
       disabled={busy || wallet.linking}
       title={

@@ -24,9 +24,10 @@ export function QRScanner({
       const scanner = new Html5Qrcode(regionId);
       scannerRef.current = scanner;
       setActive(true);
+      const boxSize = Math.min(220, Math.max(160, Math.floor(window.innerWidth * 0.62)));
       await scanner.start(
         { facingMode: 'environment' },
-        { fps: 8, qrbox: 220 },
+        { fps: 8, qrbox: boxSize },
         (decoded) => {
           onDetected(decoded);
           void stop();
@@ -58,20 +59,29 @@ export function QRScanner({
   }
 
   return (
-    <div className="cv-card p-4">
-      <div className="mb-3 flex gap-2">
+    <div className="cv-card p-3 sm:p-4">
+      <div className="mb-3 flex flex-wrap gap-2">
         {!active ? (
-          <Button type="button" onClick={() => void start()}>
+          <Button type="button" className="w-full sm:w-auto" onClick={() => void start()}>
             Scan QR with camera
           </Button>
         ) : (
-          <Button type="button" variant="ghost" onClick={() => void stop()}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full sm:w-auto"
+            onClick={() => void stop()}
+          >
             Stop scanner
           </Button>
         )}
       </div>
-      <div id={regionId} className="overflow-hidden rounded-lg" />
-      {error ? <div className="mt-3"><ErrorState message={error} /></div> : null}
+      <div id={regionId} className="mx-auto max-w-md overflow-hidden rounded-lg" />
+      {error ? (
+        <div className="mt-3">
+          <ErrorState message={error} />
+        </div>
+      ) : null}
     </div>
   );
 }

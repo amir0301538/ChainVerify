@@ -6,11 +6,11 @@ export function ProfilePage() {
   return (
     <div>
       <PageHeader title="My profile" subtitle="Current authenticated participant" />
-      <div className="cv-card grid gap-3 p-6 text-sm sm:grid-cols-2">
-        <p>
+      <div className="cv-card grid gap-3 p-4 text-sm sm:grid-cols-2 sm:p-6">
+        <p className="min-w-0 break-words">
           <strong>Name:</strong> {user.name}
         </p>
-        <p>
+        <p className="min-w-0 break-all">
           <strong>Email:</strong> {user.email}
         </p>
         <p>

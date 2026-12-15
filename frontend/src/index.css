@@ -11,20 +11,35 @@
   --cv-danger: #dc2626;
   --cv-success: #059669;
   --cv-warn: #d97706;
+  --cv-space-page: clamp(0.75rem, 2vw, 1.5rem);
+  --cv-text-title: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
   font-family: 'Segoe UI', 'Trebuchet MS', Geneva, Verdana, sans-serif;
   color: var(--cv-navy);
   background: var(--cv-bg);
+}
+
+html {
+  overflow-x: clip;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
+  max-width: 100%;
 }
 
 body {
   margin: 0;
   background: var(--cv-bg);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 a {
@@ -32,11 +47,20 @@ a {
   text-decoration: none;
 }
 
+img,
+canvas,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
 .cv-card {
   background: var(--cv-card);
   border: 1px solid var(--cv-border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  min-width: 0;
 }
 
 .cv-btn {
@@ -50,6 +74,7 @@ a {
   border: 1px solid transparent;
   cursor: pointer;
   transition: opacity 0.15s ease;
+  max-width: 100%;
 }
 
 .cv-btn:disabled {
@@ -75,10 +100,12 @@ a {
 
 .cv-input {
   width: 100%;
+  max-width: 100%;
   border: 1px solid var(--cv-border);
   border-radius: 0.5rem;
   padding: 0.65rem 0.75rem;
   background: white;
+  font-size: 1rem; /* avoid iOS zoom on focus */
 }
 
 .cv-input:focus {
@@ -91,4 +118,23 @@ a {
   font-size: 0.875rem;
   font-weight: 600;
   margin-bottom: 0.35rem;
+}
+
+/* Contained horizontal scroll for wide tables — page itself should not scroll sideways */
+.cv-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cv-mono-clip {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#cv-qr-reader,
+#cv-qr-reader video {
+  width: 100% !important;
+  max-width: 100%;
 }
